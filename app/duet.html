@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Разгон · Стая</title>
+<link rel="icon" href="data:,">
+<!--SDK-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,#132c43);background:var(--background,#fff);font:15px/1.3 var(--font-sans,system-ui,sans-serif)}
+button{border:0;cursor:pointer;font:inherit;color:inherit;font-weight:800;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #ee6b2e;outline-offset:-3px}
+[hidden]{display:none!important}
+#game{display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}
+#view{position:relative;min-height:220px;flex:1;background:#153559;overflow:hidden;border-radius:var(--radius,18px) var(--radius,18px) 0 0;color:#fff}
+#sky{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+header,.hud,.row,#readout{display:flex;align-items:center;justify-content:space-between}
+header,.hud{position:absolute;z-index:1;top:0;width:100%;padding:14px 15px;pointer-events:none;background:linear-gradient(#0b1c4199,transparent)}
+.logo{font:1000 italic 24px/1 system-ui;letter-spacing:-.7px;transform:skewX(-6deg)}
+.logo svg{vertical-align:middle;margin-right:5px}
+#peer{font-size:13px;font-weight:750;color:#c0fffb;background:#05223a80;border-radius:24px;padding:7px 12px}
+#peer::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#61eee6;margin-right:5px}
+#headline, #cue{position:absolute;pointer-events:none;text-align:center;left:8px;right:8px;bottom:4%;display:flex;justify-content:center}
+#headline b,#call{color:#fff7d1;font-size:14px;letter-spacing:.1px;background:#082441e6;padding:8px 14px;border-radius:20px;box-shadow:0 2px 6px #14334b24}
+#call:empty{display:none}
+.hud{font-variant-numeric:tabular-nums;gap:8px;padding:8px 12px;text-shadow:0 2px 3px #07243d}
+#height{font-size:23px;font-weight:900;letter-spacing:-.5px;flex:1;white-space:nowrap}
+#time{font-weight:850;font-size:16px}
+#hp{font-size:19px;letter-spacing:1px;color:#ff7967;white-space:nowrap}
+#pause{pointer-events:auto;background:#102e50af;font-size:19px;border-radius:14px;width:44px;height:44px}
+#board{position:absolute;inset:0;background:#061b37b0;text-align:center;display:grid;place-content:center}
+#board b{font-size:23px;color:#ffdf72}
+#board strong{font:1000 42px/1.2 system-ui}
+#board span{font-size:14px;margin:6px 0}
+#panel{background:#0d2441;color:#f5fbff;border-radius:0 0 var(--radius,18px) var(--radius,18px);padding:14px 14px 16px}
+.row{gap:7px}
+.row button{flex:1;border:1.5px solid #36506e;background:#1a3756;border-radius:13px;padding:8px 0;color:#c8ddf5;min-height:52px;font-size:14px}
+#roles svg{width:24px;height:24px;display:block;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#roles button[aria-pressed=true]{color:#ffdc91;background:#4b3740;border-color:#ffc35c}
+#readout{min-height:54px;font-size:14px;line-height:1.25;color:#d1e5fa}
+#roles button{font-size:clamp(12px,3.55vw,15px)}
+#steer{position:relative;touch-action:none;cursor:ew-resize;height:78px;background:#183858;border-radius:15px;overflow:hidden;text-align:center;border:1px solid #375777}
+#steer strong{position:absolute;left:0;right:0;top:10px;font-size:15px;white-space:nowrap}
+#steer::after{content:'';position:absolute;left:14px;right:14px;bottom:19px;border-top:2px dashed #93b7d88a}
+#fill{height:100%;width:0;background:linear-gradient(100deg,#15677a,#138c96)}
+#steer.full{color:#102c45}
+#steer.full #fill{background:linear-gradient(105deg,#ffb537,#ffeb8c)}
+#steer.full::after{border-color:#85593088}
+#thumb{position:absolute;z-index:1;bottom:7px;transform:translateX(-50%);background:#ff9358;border:2px solid #ffcc9b;border-radius:15px;display:grid;place-items:center;width:48px;height:26px;color:#0c2438;letter-spacing:1px;font-weight:900;font-size:18px}
+#action{width:100%;padding:12px 6px;min-height:52px;font-size:17px;border-radius:15px;background:#ffda69;color:#12233e;box-shadow:inset 0 -3px #d99239}
+#back{width:100%;min-height:44px;background:transparent;color:#c0dcf4;margin-top:3px}
+#game{height:clamp(548px,148vw,660px)}
+#roles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#roles button{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:clamp(11.5px,3.55vw,14px);line-height:1.04;height:66px;gap:3px;padding:3px;letter-spacing:-.25px}
+#roles svg{color:var(--ink);margin:0;width:25px;height:25px}
+#roles button[aria-pressed=true]{border-color:#ffcb60;box-shadow:0 0 0 1px #ffcb60;background:#50393b}
+#readout{min-height:60px;font-size:13px;padding:7px 0}
+#peer{pointer-events:auto;font-weight:800;min-height:40px;padding:8px 13px;background:#102842d9;border:1px solid #81bccd88}
+#headline{bottom:3.5%}
+#headline b{font-size:13px;padding:8px 14px}
+#panel{padding:10px 12px 13px}
+#game{height:clamp(595px,163vw,720px)}
+#steer strong{font-size:14px}
+#drawer{position:absolute;inset:0;z-index:8;background:#0d2340;color:#f5fbff;border-radius:var(--radius,18px);overflow:auto;overscroll-behavior:contain;padding:16px}
+#drawer h2{margin:0;font:950 23px/1 system-ui}
+#drawer p{font-size:13px;color:#b8d2ea;margin:9px 0}
+#drawer button{min-height:43px;background:#234469;color:white;padding:10px;border-radius:13px;flex:1}
+#drawer .close{flex:0 0 43px}
+#drawer .primary{background:#ffda69;color:#12233e}
+#drawer input,#drawer select{width:100%;min-width:0;background:#102d4b;color:#fff;border:1px solid #467091;border-radius:9px;font:inherit;font-size:16px;height:37px;padding:5px 8px;user-select:text;-webkit-user-select:text}
+#drawer :disabled{opacity:.68}
+#drawer input::placeholder{color:#8eafcc}
+#drawer .member{display:grid;grid-template-columns:.94fr 1.06fr;gap:6px;padding:8px 0 9px;border-top:1px solid #315272}
+.member b,.member input:last-child{grid-column:span 2}
+.member b{font-size:13px}
+#drawer .check{display:flex;align-items:center;gap:6px;font-size:14px;margin:6px 0 11px}
+#drawer input[type=checkbox]{width:19px;height:19px;accent-color:#ffd151}
+#drawer .buttons{display:flex;gap:7px;flex-wrap:wrap}
+#linkbox{padding-top:10px}
+#linkbox input{margin-bottom:8px}
+#drawer #invitation,#drawer #cancelJoin{margin-top:7px}
+#joinPanel{text-align:center;padding:70px 0}
+#joinPanel input{margin:10px 0}
+#status{position:absolute;top:14%;left:10px;right:10px;background:#832742;color:white;z-index:11;border-radius:12px;padding:12px;font-weight:700;font-size:14px;text-align:center}
+#action:disabled{background:#aec2da;box-shadow:none}
+#board{text-align:center;padding:15px}
+#summary{font-size:14px;max-width:330px}
+@media(max-width:350px){.logo{font-size:20px}#peer{font-size:12px}.hud{gap:4px}#height{font-size:21px}#hp{font-size:16px}#roles button{font-size:11.5px}#readout{font-size:12px}#headline b,#call{font-size:12px}#drawer{padding:12px}}
+/*MODE*/
+/*PHONE*/
+body{background:#0d2441;overscroll-behavior:none}
+#game{height:100vh;height:var(--tg-viewport-stable-height,100dvh);max-width:500px;margin:auto;
+padding-top:calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));
+padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)) + var(--tg-content-safe-area-inset-bottom,0px))}
+#view,#panel{border-radius:0}
+@media(max-height:600px){#panel{padding:9px 10px 11px}#readout{font-size:13px;min-height:44px}.row button{padding:5px 0;min-height:46px}#action{min-height:48px}#headline b,#call{font-size:13px;padding:7px 10px}}
+#drawer{top:calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));border-radius:0}
+@media(max-height:660px){#roles button{height:54px;font-size:12px;gap:1px}#roles svg{width:20px;height:20px}#panel{padding:8px 10px 10px}#readout{min-height:51px;font-size:12px}#action{padding:9px 0;min-height:45px}#headline b{font-size:12px;padding:5px 10px}}
+</style></head>
+<body>
+<main id="game">
+<section id="view">
+<canvas id="sky" aria-label="Полёт. Следуй за друзьями, отпусти палец для разгона"></canvas>
+<header id="intro"><span class="logo"><svg width="26" height="27" viewBox="0 0 28 30" aria-hidden="true"><path fill="#f66b35" d="M1 22 9 2l8 20-8-4z"/><path fill="#65e8e1" d="m13 29 7-19 8 19-8-4z"/></svg>РАЗГОН</span><button id="peer">Экипаж · 3 ›</button></header>
+<div id="headline"><b>Летите через кольца вместе</b></div>
+<div class="hud" id="hud" hidden><span id="height"></span><span id="hp"></span><span id="time"></span><button aria-label="Пауза" id="pause">Ⅱ</button></div>
+<div id="cue"><b id="call"></b></div>
+<div id="board" hidden><b id="title"></b><strong id="score"></strong><span id="result"></span><span id="summary"></span></div>
+</section>
+<section id="panel">
+<div id="menu">
+<div class="row" id="roles" role="group" aria-label="Твоя роль">
+<button><svg viewBox="0 0 24 24"><path d="M3 3v5l9 8 9-8V3M12 16v6M3 5l9 4 9-4"/><circle cx="12" cy="8" r="3" fill="currentColor"/></svg>Рогатка</button>
+<button><svg viewBox="0 0 24 24"><path d="M3 16 12 3l9 13-9-5zM6 21l6-4 6 4"/></svg>Таран</button>
+<button><svg viewBox="0 0 24 24"><path d="M4 20V10a8 8 0 1 1 16 0v10l-4-3-4 4-4-4zM9 10v2m6-2v2"/></svg>Фантом</button>
+<button><svg viewBox="0 0 24 24"><path d="M4 4v9a8 8 0 0 0 16 0V4h-5v9a3 3 0 0 1-6 0V4zM5 8h3m8 0h3"/></svg>Буксир</button>
+<button><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-32 12 12)"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M5 10a7 7 0 0 1 10-5m4 9a7 7 0 0 1-10 5"/></svg>Чёрная дыра</button>
+<button><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0C22 14 23 22 17 22H7C1 22 2 14 6 9Z"/><circle cx="12" cy="8" r="2"/><path d="M9 18c0-6 6-6 6 0Z"/></svg>Матрёшка</button>
+<button><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="5" ry="7"/><path d="M9 7 6 3m9 4 3-4M7 10 3 8M7 14H2m6 3-4 4m13-11 4-2m-4 6h5m-6 3 4 4M12 10v5"/></svg>Паразит</button>
+<button><svg viewBox="0 0 24 24"><path d="M6 9h12l4 12H2z"/><circle cx="12" cy="5.5" r="3.5"/><path d="M10 15h4"/></svg>Мёртвый груз</button>
+</div>
+<div id="readout"></div>
+<button id="action">Взлететь · 35 с</button>
+<button id="back" hidden>Выбрать роль</button>
+</div>
+<div id="flight" hidden>
+<div id="steer" role="slider" aria-label="Веди пальцем вбок, отпусти для запуска" aria-valuemin="0" aria-valuemax="100" tabindex="0">
+<div id="fill"></div><strong id="guide"></strong><span id="thumb">‹ ›</span>
+</div>
+</div>
+</section>
+<div id="status" role="alert" hidden></div>
+<section id="drawer" hidden>
+<div class="row"><h2>Экипаж</h2><button class="close" id="close" aria-label="Закрыть">✕</button></div>
+<div id="joinPanel" hidden><h3>Тебя зовут в полёт!</h3><p>Займи место напарника. Позывной увидит экипаж.</p><input id="guestName" aria-label="Твой позывной" placeholder="Твой позывной" maxlength="12"><div class="buttons"><button id="join" class="primary">Войти в экипаж</button></div></div>
+<div id="teamPanel">
+<p id="info"></p>
+<div id="members"></div>
+<label id="check" class="check"><input id="auto" type="checkbox">Подбирать бота для комбо</label>
+<p id="plan"></p>
+<div class="buttons"><button id="save" class="primary">Сохранить</button><button id="create">Создать комнату</button></div>
+<div id="linkbox" hidden><p id="online"></p><input id="invite" readonly aria-label="Ссылка на комнату">
+<div class="buttons"><button id="share" class="primary" hidden>Позвать в Telegram</button><button id="copy">Скопировать</button><button id="leave">Выйти</button></div>
+<p id="where"></p></div>
+</div></section>
+</main>
+<script>
+;(()=>{
+'use strict'
+/*CODE*/
+})()
+</script>
+</body></html>
